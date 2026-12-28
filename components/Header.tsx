@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { personalInfo, navigations } from '@/data/website.config';
+import { navigations } from '@/data/website.config';
 import {
   RiMenuLine,
   RiCloseLine,
   RiSunLine,
   RiMoonLine,
 } from '@remixicon/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
@@ -38,12 +39,12 @@ export default function Header() {
     <div
       className={`flex flex-col fixed top-0 w-full bg-neutral-50/80 dark:bg-neutral-800/30 backdrop-blur-lg content-start `}
     >
-      <nav className='flex justify-between m-auto md:w-[40rem] w-full py-4 text-lg px-4 h-auto'>
-        <Button asChild variant='ghost'>
-          <Link href={'/'} className='font-semibold'>
-            {personalInfo.name}
-          </Link>
-        </Button>
+      <nav className='flex items-center justify-between m-auto md:w-[40rem] w-full py-4 text-lg px-4 h-auto'>
+        <Link href="/" className="inline-flex items-center gap-2 md:gap-3 pl-1 md:pl-2 font-semibold whitespace-nowrap">
+          DynInf Lab
+          <Image src="./dyninf.png" unoptimized alt="" width={80} height={41}
+            className="w-16 md:w-20 h-auto dark:invert" />
+        </Link>
         <div className='flex'>
           <div className='md:block hidden text-neutral-600 '>
             {nav}
