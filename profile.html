@@ -2,6 +2,7 @@
 <div id="profile">
 <header>
 <img class="portrait" src="portrait.png" width="136" alt="Xinhao He">
+<img class="lab-logo" src="dyninf.png" alt="DynInf Lab" width="136" height="69">
 <h1>Xinhao He</h1>
 <p><strong>Professor</strong> · School of Civil Engineering and Transportation<br>
 <a href="https://www.scut.edu.cn/en/">South China University of Technology</a> · Guangzhou, China</p>
@@ -285,12 +286,10 @@
 </div>
 
 <style>
+#profile .lab-logo{display:block;width:min(40%,136px);margin:0 0 .25rem 0}
+.dark #profile .lab-logo{filter:invert(1)}
 #profile .portrait{float:right;width:min(27%,136px);margin:0 0 1rem 1rem;border-radius:6px}
 #profile .lab{clear:both;padding-top:.6em}
-body .fixed nav>a:first-child{font-size:0;padding:0;width:110px;height:44px}
-body .fixed nav>a:first-child::before{content:"";display:block;width:86px;height:44px;background:center/contain no-repeat url("dyninf.png")}
-@media(min-width:960px){body .fixed nav>a:first-child{position:absolute;left:1.5rem;top:6px;width:126px;height:60px}body .fixed nav>a:first-child::before{width:118px;height:60px}body .fixed nav{justify-content:flex-end}}
-.dark body .fixed nav>a:first-child::before{filter:invert(1)}
 #profile p.links{gap:.65rem}
 #profile .links a{display:grid;place-items:center;width:38px;height:34px;border:1px solid var(--rule);border-radius:7px;color:inherit}
 #profile .links a:hover,#profile .links a:focus-visible{color:var(--accent);border-color:currentColor}
