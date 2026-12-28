@@ -1,0 +1,106 @@
+name: Publish academic homepage
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare static project and exclude template examples
+        run: |
+          sed -i '/const nextConfig: NextConfig = {/a\  output: "export", basePath: "/xinhao-he", trailingSlash: true, images: { unoptimized: true },' next.config.ts
+          sed -i '/fonts.googleapis.com/d' app/globals.css
+          echo 'html { scroll-padding-top: 6rem; }' >> app/globals.css
+          sed -i 's/fixed top-0/fixed z-10 top-0/;s/text-neutral-600 /text-neutral-600 dark:text-neutral-200 /' components/Header.tsx
+          sed -i 's|target='_blank'|target="_blank" rel="noopener noreferrer"|;s|</Link>|{social.name}</Link>|;s|@{personalInfo|{personalInfo|;s|text-xl font-medium|text-lg font-medium|;s|{personalInfo.role}.*|{personalInfo.role}, School of Civil Engineering and Transportation<br />|;s|text-neutral-600 hover:text-neutral-900|text-neutral-700 dark:text-neutral-100|' components/AboutSection.tsx
+          mkdir -p "$RUNNER_TEMP/examples"
+          mv app/news app/projects app/publications app/favicon.ico public "$RUNNER_TEMP/examples/"
+          mkdir public
+          cat > data/website.config.ts <<'CONFIG'
+          export const personalInfo = {
+            name: 'Xinhao He',
+            role: 'Professor',
+            profilePicture: '',
+            university: 'South China University of Technology',
+            universityWebsite: 'https://www.scut.edu.cn/',
+            socialMedia: [
+              { name: 'ORCID', url: 'https://orcid.org/0000-0002-7162-6719' },
+              { name: 'GitHub', url: 'https://github.com/DynInf' },
+            ],
+          };
+          export const websiteInfo = {
+            title: 'Xinhao He | South China University of Technology',
+            description: 'Structural dynamics, system identification and health monitoring of bridges and buildings.',
+          };
+          export const navigations = [
+            { name: 'Research', route: '/#research' },
+            { name: 'Publications', route: '/#publications' },
+          ];
+          export const fontStyle = 'sans';
+          CONFIG
+          cat > data/home/About.mdx <<'BIO'
+          I study how bridges and buildings respond to dynamic loads. My research combines physical models with monitoring data to assess structural safety, design control systems, and plan maintenance over the life of a structure.
+          BIO
+          cat > app/page.tsx <<'PAGE'
+          import AboutSection from '@/components/AboutSection';
+          const topics = [
+            ['Structural health monitoring', 'Identifying nonlinear structural behavior from measurements using inverse methods and Bayesian estimation.'],
+            ['Earthquake engineering', 'Studying how ground motion varies across a site and how that variation affects seismic design.'],
+            ['Structural control', 'Developing control and seismic isolation techniques to reduce the response of bridges and buildings.'],
+          ];
+          export default function Page() {
+            return (
+              <main className="max-w-[40rem] m-auto px-6 md:px-8 mt-28 flex flex-col gap-10 mb-20">
+                <AboutSection />
+                <section id="research">
+                  <h2 className="text-2xl font-semibold mb-4">Research</h2>
+                  {topics.map(([title, description]) => (
+                    <div key={title} className="border-t dark:border-neutral-600 py-4">
+                      <h3 className="font-semibold mb-1">{title}</h3>
+                      <p className="text-neutral-600 dark:text-neutral-300">{description}</p>
+                    </div>
+                  ))}
+                </section>
+                <section id="publications">
+                  <h2 className="text-2xl font-semibold mb-3">Publications</h2>
+                  <a className="underline underline-offset-4" href="https://orcid.org/0000-0002-7162-6719">View publications on ORCID ↗</a>
+                </section>
+              </main>
+            );
+          }
+          PAGE
+          mkdir -p "$RUNNER_TEMP/examples/components"
+          mv components/{LatestNewsSection,NewsSection,ProjectCard,ProjectSection,Publications,SelectedPublicationsSection}.tsx "$RUNNER_TEMP/examples/components/"
+      - run: pnpm build
+      - run: grep -q 'Xinhao He' out/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: release
