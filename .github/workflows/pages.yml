@@ -45,25 +45,21 @@ jobs:
             description: 'Dynamics Infrastructure Systems Lab. Structural control, sparse monitoring and intelligent diagnostics for bridges and buildings.',
           };
           export const navigations = [
-            { name: 'Research', route: '/#research' },
-            { name: 'Journals', route: '/#journals' },
-            { name: 'Projects', route: '/#projects' },
+            { name: 'Research Topics', route: '/research/' },
+            { name: 'Publications', route: '/publications/' },
+            { name: 'Members', route: '/members/' },
           ];
           export const fontStyle = 'sans';
           CONFIG
-          cat > app/page.tsx <<'PAGE'
-          import { readFileSync } from 'node:fs';
-          export default function Page() {
-            const html = readFileSync('profile.html', 'utf8');
-            return <main dangerouslySetInnerHTML={{ __html: html }} />;
-          }
-          PAGE
+          python3 -m pip install --target "$RUNNER_TEMP/site-packages" beautifulsoup4==4.12.3
+          PYTHONPATH="$RUNNER_TEMP/site-packages" python3 build_site.py
       - run: pnpm build
       - name: Verify the published section links and images
         run: |
           for anchor in education research journals conferences projects awards supervision; do
             grep -q "id=\"$anchor\"" out/index.html
           done
+          for route in research publications members; do test -s "out/$route/index.html"; done
           test -s out/dyninf.png && test -s out/portrait.png
       - uses: actions/upload-pages-artifact@v3
         with:

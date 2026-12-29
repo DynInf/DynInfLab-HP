@@ -40,9 +40,9 @@ export default function Header() {
       className={`flex flex-col fixed top-0 w-full bg-neutral-50/80 dark:bg-neutral-800/30 backdrop-blur-lg content-start `}
     >
       <nav className='flex items-center justify-between m-auto md:w-[40rem] w-full py-4 text-lg px-4 h-auto'>
-        <Link href="/" className="inline-flex items-center gap-2 md:gap-3 pl-1 md:pl-2 font-semibold whitespace-nowrap">
+        <Link onClick={() => setMenuIsOpen(false)} href="/" className="inline-flex items-center gap-2 md:gap-3 pl-1 md:pl-2 font-semibold whitespace-nowrap">
           DynInf Lab
-          <Image src="./dyninf.png" unoptimized alt="" width={80} height={41}
+          <Image src="/DynInfLab-HP/dyninf.png" unoptimized alt="" width={80} height={41}
             className="w-16 md:w-20 h-auto dark:invert" />
         </Link>
         <div className='flex'>
