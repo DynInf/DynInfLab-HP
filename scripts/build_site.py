@@ -3,7 +3,7 @@ from pathlib import Path
 from html import escape
 from bs4 import BeautifulSoup
 
-doc = BeautifulSoup(Path('profile.html').read_text(), 'html.parser')
+doc = BeautifulSoup(Path('content/profile.html').read_text(), 'html.parser')
 sections = {s['id']: s for s in doc.select('section')}
 css = str(doc.style) + """
 <style>
@@ -15,11 +15,13 @@ css = str(doc.style) + """
 #profile article p{margin:.2rem 0;font-size:.94rem}
 #profile article h3{margin:0;font-size:1.12rem}
 #profile article small{color:var(--accent);font-weight:600}
-#profile .compact li{margin:.55rem 0}
-#profile .compact strong{font-weight:550}
+#profile #supervision article:first-of-type{border:0;padding-top:0}
+#profile #supervision article h3{font-size:1.15rem}
+#profile #supervision article small{display:block;margin:.25rem 0}
+#profile #supervision article p{font-size:1rem;margin:0}
 #profile article h4{font-weight:600;font-size:1.12rem}
 #profile .group{margin:1.8rem 0 .6rem;color:var(--accent);font-size:1.15rem}
-#profile .compact small{display:block}
+
 </style>"""
 footer = str(doc.footer)
 
@@ -65,14 +67,11 @@ research.h2.clear()
 research.h2.append(link)
 home += str(research)
 
-# Keep five publication previews in total, with both types represented.
-publications = ''
-for key, label, count in [('journals', 'Journal articles', 3), ('conferences', 'Conference presentations and publications', 2)]:
-    publications += f'<h3 id="{key}"><a href="publications/#{key}">{label}</a></h3><ol class="compact">'
-    for item in sections[key].select('li')[:count]:
-        venue = escape(item.em.text) if item.em else ''
-        publications += f'<li>{item.strong}<small>{venue}</small></li>'
-    publications += '</ol>'
+# The editor maintains most recent issue first, including forthcoming issues.
+articles = [item for block in sections['journals'].select('details')
+            if block.summary.get_text(strip=True)[:4].isdigit()
+            for item in block.select('li')][:5]
+publications = '<ol id="journals">' + ''.join(map(str, articles)) + '</ol>'
 home += preview('publications', 'Publications', 'publications/', publications)
 home += str(sections['projects']) + str(sections['awards'])
 
@@ -82,8 +81,8 @@ page('publications', 'Publications',
      '<nav><a href="#journals">Journal articles</a><a href="#conferences">Conference contributions</a></nav>'
      + str(sections['journals']) + str(sections['conferences']))
 
-# Add optional data-photo="../media/name.jpg", data-hobbies, data-motto,
-# data-employer and data-research attributes to a member's li in profile.html.
+# Add optional data-photo="../images/name.jpg", data-hobbies, data-motto,
+# data-employer and data-research attributes to a member's li in content/profile.html.
 groups = {'current': {}, 'former': {}}
 summary = ''
 student_awards = ''
@@ -93,7 +92,7 @@ for group in sections['supervision'].select('h3'):
         student_awards = str(group) + '<ul>' + ''.join(str(li) for li in records.select('li')) + '</ul>'
         continue
     label = group.text.replace('Postdoctoral Researcher', 'Postdoctoral researchers')
-    active = []
+    role = group.text.replace(' students', ' student')
     for item in records.select('li'):
         name = item.strong.text
         period, _, topic = item.text[len(name):].strip().partition('), ')
@@ -103,8 +102,11 @@ for group in sections['supervision'].select('h3'):
         slug = escape(name.lower().replace(' ', '-')) + '-' + period[:4]
         topic = item.get('data-research') or topic
         if current:
-            title = f'<br>{escape(topic)}' if topic else ''
-            active.append(f'<li><a href="members/#{slug}">{escape(name)}</a> · {escape(period)}{title}</li>')
+            summary += (f'<article><div><h3><a href="members/#{slug}">{escape(name)}</a></h3>'
+                        f'<small>{escape(role)} · {escape(period)}</small>')
+            if topic:
+                summary += f'<p>{escape(topic)}</p>'
+            summary += '</div></article>'
 
         photo = ''
         if item.get('data-photo'):
@@ -117,17 +119,16 @@ for group in sections['supervision'].select('h3'):
             if value:
                 card += f'<p><strong>{field}</strong> · {escape(value)}</p>'
         groups[status].setdefault(label, []).append(card + '</div></article>')
-    if active:
-        summary += f'<h3>{escape(label)}</h3><ul>{"".join(active)}</ul>'
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
-           '<article><img src="../portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · Lab Director</small>'
+           '<article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · Lab Director</small>'
            '<p>Structural control, sparse monitoring and intelligent diagnostics</p></div></article>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'
-    for label, cards in categories.items():
+    for label in ('Postdoctoral researchers', 'Doctoral students', 'Master’s students', 'Bachelor’s students'):
+        cards = categories.get(label, ['<p>No entries listed.</p>'])
         members += f'<h3 class="group">{escape(label)}</h3>' + ''.join(cards)
     members += '</section>'
 page('members', 'Members', members)
 home += preview('supervision', 'Members', 'members/', summary + student_awards)
-page('', 'Xinhao He', home + Path('join.html').read_text())
+page('', 'Xinhao He', home + Path('content/join.html').read_text())

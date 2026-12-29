@@ -31,7 +31,7 @@ jobs:
           mv app/news app/projects app/publications app/favicon.ico public "$RUNNER_TEMP/examples/"
           mv components/{LatestNewsSection,NewsSection,ProjectCard,ProjectSection,Publications,SelectedPublicationsSection}.tsx "$RUNNER_TEMP/examples/components/"
           mkdir public
-          cp portrait.png dyninf.png public/
+          cp -R images public/
           if [ -d media ]; then cp -R media public/; fi
           cat > data/website.config.ts <<'CONFIG'
           export const personalInfo = {
@@ -52,15 +52,16 @@ jobs:
           export const fontStyle = 'sans';
           CONFIG
           python3 -m pip install --target "$RUNNER_TEMP/site-packages" beautifulsoup4==4.12.3
-          PYTHONPATH="$RUNNER_TEMP/site-packages" python3 build_site.py
+          PYTHONPATH="$RUNNER_TEMP/site-packages" python3 scripts/build_site.py
       - run: pnpm build
       - name: Verify the published section links and images
         run: |
-          for anchor in education research journals conferences projects awards supervision; do
+          for anchor in education research publications journals projects awards supervision; do
             grep -q "id=\"$anchor\"" out/index.html
           done
+          grep -q 'id="conferences"' out/publications/index.html
           for route in research publications members; do test -s "out/$route/index.html"; done
-          test -s out/dyninf.png && test -s out/portrait.png
+          test -s out/images/dyninf.png && test -s out/images/portrait.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
