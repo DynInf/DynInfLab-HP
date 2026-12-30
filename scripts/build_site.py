@@ -113,7 +113,8 @@ def personal_records(name):
             title = escape(paper.strong.get_text())
             if paper.a:
                 title = f'<a href="{escape(paper.a["href"])}">{title}</a>'
-            entries.append(f'<li>{title}<br><em>{escape(paper.em.get_text())}</em></li>')
+            byline = escape(''.join(authors).strip()).replace(escape(name), f'<strong>{escape(name)}</strong>')
+            entries.append(f'<li>{title}<br><span class="authors">{byline}</span><br><em>{escape(paper.em.get_text())}</em></li>')
         if entries:
             result += f'<details><summary>{label} ({len(entries)})</summary><ol>{"".join(entries)}</ol></details>'
     for award in sections['supervision'].select('ul li'):
@@ -135,8 +136,11 @@ for group in sections['supervision'].select('h3'):
     role = group.text.replace(' students', ' student')
     for item in records.select('li'):
         name = item.strong.text
-        period, _, topic = item.text[len(name):].strip().partition('), ')
-        period = period.lstrip('(').rstrip(')')
+        period, separator, topic = item.text[len(name):].strip().partition('), ')
+        # Only strip the outer pair, preserving parentheses around countries.
+        period = period[1:] if period.startswith('(') else period
+        if not separator and period.endswith(')'):
+            period = period[:-1]
         current = 'Present' in period or 'expected' in period
         status = 'current' if current else 'former'
         slug = escape(name.lower().replace(' ', '-')) + '-' + period[:4]
