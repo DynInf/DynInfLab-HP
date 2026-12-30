@@ -108,9 +108,11 @@ for group in sections['supervision'].select('h3'):
         status = 'current' if current else 'former'
         slug = escape(name.lower().replace(' ', '-')) + '-' + period[:4]
         topic = item.get('data-research') or topic
+        affiliation = item.get('data-affiliation', '').strip()
+        line = escape(period) + (' · ' + escape(affiliation) if affiliation else '')
         if current:
             summary += (f'<article><div><h3><a href="members/#{slug}">{escape(name)}</a></h3>'
-                        f'<small>{escape(role)} · {escape(period)}</small>')
+                        f'<small>{escape(role)} · {line}</small>')
             if topic:
                 summary += f'<p>{escape(topic)}</p>'
             summary += '</div></article>'
@@ -118,7 +120,7 @@ for group in sections['supervision'].select('h3'):
         photo = ''
         if item.get('data-photo'):
             photo = f'<img src="{escape(item["data-photo"])}" alt="{escape(name)}" loading="lazy">'
-        card = f'<article id="{slug}">{photo}<div><h4>{escape(name)}</h4><small>{escape(period)}</small>'
+        card = f'<article id="{slug}">{photo}<div><h4>{escape(name)}</h4><small>{line}</small>'
         if topic:
             card += f'<p>{escape(topic)}</p>'
         for key, field in [('hobbies', 'Hobbies'), ('motto', 'Motto'), ('employer', 'Employer after graduation')]:
@@ -128,7 +130,7 @@ for group in sections['supervision'].select('h3'):
         groups[status].setdefault(label, []).append(card + '</div></article>')
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
-           '<article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI</small>'
+           '<article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI · SCUT</small>'
            '<p>Structural control, sparse monitoring and intelligent diagnostics</p></div></article>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'
