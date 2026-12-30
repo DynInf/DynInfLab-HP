@@ -1,4 +1,5 @@
 """Generate the Next.js static routes from the editable lab profile."""
+import re
 from pathlib import Path
 from html import escape
 from bs4 import BeautifulSoup
@@ -20,6 +21,11 @@ css = str(doc.style) + """
 #profile #supervision article small{display:block;margin:.25rem 0}
 #profile #supervision article p{font-size:1rem;margin:0}
 #profile article h4{font-weight:600;font-size:1.12rem}
+#profile article>div{min-width:0}
+#profile article details{margin-top:.5rem;font-size:.92rem}
+#profile article summary{padding:.3rem 0}
+#profile article li{margin:.4rem 0 .8rem}
+#profile article:target h4{color:var(--accent)}
 #profile .group{margin:1.8rem 0 .6rem;color:var(--accent);font-size:1.15rem}
 
 </style>"""
@@ -90,6 +96,33 @@ page('publications', 'Publications',
 
 # Add optional data-photo="../images/name.jpg", data-hobbies, data-motto,
 # data-employer and data-research attributes to a member's li in content/profile.html.
+def personal_records(name):
+    result = ''
+    for section, label in [('journals', 'Journal publications and preprints'),
+                           ('conferences', 'Conference records')]:
+        entries = []
+        for paper in sections[section].select('li'):
+            authors = []
+            for node in paper.br.next_siblings:
+                if node.name == 'br':
+                    break
+                authors.append(node.get_text() if node.name else str(node))
+            names = ''.join(authors).replace('*', '')
+            if not re.search(r'(?<![\w-])' + re.escape(name) + r'(?![\w-])', names):
+                continue
+            title = escape(paper.strong.get_text())
+            if paper.a:
+                title = f'<a href="{escape(paper.a["href"])}">{title}</a>'
+            entries.append(f'<li>{title}<br><em>{escape(paper.em.get_text())}</em></li>')
+        if entries:
+            result += f'<details><summary>{label} ({len(entries)})</summary><ol>{"".join(entries)}</ol></details>'
+    for award in sections['supervision'].select('ul li'):
+        if ', ' + name + ' (' in award.text:
+            result += f'<p><strong>Award</strong> · {escape(award.text.split(", " + name)[0])}</p>'
+    return result
+
+
+profiles = {}
 groups = {'current': {}, 'former': {}}
 summary = ''
 student_awards = ''
@@ -123,10 +156,20 @@ for group in sections['supervision'].select('h3'):
         card = f'<article id="{slug}">{photo}<div><h4>{escape(name)}</h4><small>{line}</small>'
         if topic:
             card += f'<p>{escape(topic)}</p>'
-        for key, field in [('hobbies', 'Hobbies'), ('motto', 'Motto'), ('employer', 'Employer after graduation')]:
+        if name in profiles:
+            anchor, primary = profiles[name]
+            card += f'<p><a href="#{anchor}">View full profile ↑</a></p>'
+            primary.append(f'{escape(role)} · {line}')
+            groups[status].setdefault(label, []).append(card + '</div></article>')
+            continue
+        history = []
+        profiles[name] = (slug, history)
+        card += f'<!--history-{slug}-->'
+        for key, field in [('interests', 'Research interests'), ('skills', 'Skills'), ('education', 'Education'), ('hobbies', 'Hobbies'), ('motto', 'Motto'), ('employer', 'Employer after graduation')]:
             value = item.get('data-' + key)
             if value:
                 card += f'<p><strong>{field}</strong> · {escape(value)}</p>'
+        card += personal_records(name)
         groups[status].setdefault(label, []).append(card + '</div></article>')
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
@@ -138,6 +181,9 @@ for status, categories in groups.items():
         cards = categories.get(label, ['<p>No entries listed.</p>'])
         members += f'<h3 class="group">{escape(label)}</h3>' + ''.join(cards)
     members += '</section>'
+for slug, history in profiles.values():
+    extra = '<p><strong>Earlier studies</strong> · ' + '<br>'.join(history) + '</p>' if history else ''
+    members = members.replace(f'<!--history-{slug}-->', extra)
 page('members', 'Members', members)
 home += preview('supervision', 'Members', 'members/', summary + student_awards)
 home += str(sections['projects'])
