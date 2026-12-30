@@ -54,17 +54,24 @@ doc.nav.find(href='#journals').string = 'Publications'
 doc.nav.find(href='#journals')['href'] = '#publications'
 doc.nav.find(href='#conferences').decompose()
 doc.nav.find(href='#supervision').string = 'Members'
+doc.nav.append(doc.nav.find(href='#projects').extract())
 doc.nav.append(BeautifulSoup('<a href="#join">Join Us</a>', 'html.parser'))
 home = str(doc.header) + str(doc.nav) + str(sections['education']) + str(sections['work'])
 
 research = sections['research']
 for index, heading in enumerate(research.select('h3'), 1):
     heading['id'] = f'topic-{index}'
-page('research', 'Research Topics', str(research).replace('<h2>Research Topics</h2>', ''))
+page('research', 'Research Topics', '<nav><a href="#projects">Research projects ↓</a></nav>' +
+     str(research).replace('<h2>Research Topics</h2>', '') + str(sections['projects']))
 link = doc.new_tag('a', href='research/')
 link.string = research.h2.text
 research.h2.clear()
 research.h2.append(link)
+more = doc.new_tag('a', href='research/')
+more['class'] = 'more'
+more['aria-label'] = 'See more: Research Topics'
+more.string = 'See more →'
+research.append(more)
 home += str(research)
 
 # The editor maintains most recent issue first, including forthcoming issues.
@@ -73,7 +80,7 @@ articles = [item for block in sections['journals'].select('details')
             for item in block.select('li')][:5]
 publications = '<ol id="journals">' + ''.join(map(str, articles)) + '</ol>'
 home += preview('publications', 'Publications', 'publications/', publications)
-home += str(sections['projects']) + str(sections['awards'])
+home += str(sections['awards'])
 
 for detail in sections['journals'].select('details') + sections['conferences'].select('details'):
     detail['open'] = ''
@@ -121,7 +128,7 @@ for group in sections['supervision'].select('h3'):
         groups[status].setdefault(label, []).append(card + '</div></article>')
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
-           '<article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · Lab Director</small>'
+           '<article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI</small>'
            '<p>Structural control, sparse monitoring and intelligent diagnostics</p></div></article>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'
@@ -131,4 +138,5 @@ for status, categories in groups.items():
     members += '</section>'
 page('members', 'Members', members)
 home += preview('supervision', 'Members', 'members/', summary + student_awards)
+home += str(sections['projects'])
 page('', 'Xinhao He', home + Path('content/join.html').read_text())
