@@ -60,9 +60,16 @@ doc.nav.find(href='#journals').string = 'Publications'
 doc.nav.find(href='#journals')['href'] = '#publications'
 doc.nav.find(href='#conferences').decompose()
 doc.nav.find(href='#supervision').string = 'Members'
+doc.nav.append(doc.nav.find(href='#awards').extract())
 doc.nav.append(doc.nav.find(href='#projects').extract())
 doc.nav.append(BeautifulSoup('<a href="#join">Join Us</a>', 'html.parser'))
-home = str(doc.header) + str(doc.nav) + str(sections['education']) + str(sections['work'])
+home = str(doc.header) + str(doc.nav)
+# News entries are maintained newest first. Archive links point back to home.
+news = sections['news'].ul
+page('news', 'News', str(news).replace('href="#', 'href="../#'))
+recent = ''.join(map(str, news.find_all('li', recursive=False)[:5]))
+home += preview('news', 'News', 'news/', f'<ul>{recent}</ul>')
+home += str(sections['education']) + str(sections['work'])
 
 research = sections['research']
 for index, heading in enumerate(research.select('h3'), 1):
@@ -86,7 +93,6 @@ articles = [item for block in sections['journals'].select('details')
             for item in block.select('li')][:5]
 publications = '<ol id="journals">' + ''.join(map(str, articles)) + '</ol>'
 home += preview('publications', 'Publications', 'publications/', publications)
-home += str(sections['awards'])
 
 for detail in sections['journals'].select('details') + sections['conferences'].select('details'):
     detail['open'] = ''
@@ -117,7 +123,11 @@ def personal_records(name):
             entries.append(f'<li>{title}<br><span class="authors">{byline}</span><br><em>{escape(paper.em.get_text())}</em></li>')
         if entries:
             result += f'<details><summary>{label} ({len(entries)})</summary><ol>{"".join(entries)}</ol></details>'
-    for award in sections['supervision'].select('ul li'):
+    for award in sections['awards'].select('#student-awards li'):
+        if name in award.get('data-students', '').split(', '):
+            details = str(award).split('<br/>', 1)[1].rsplit('</li>', 1)[0]
+            result += f'<p><strong>Award</strong> · {details}</p>'
+            continue
         if ', ' + name + ' (' in award.text:
             result += f'<p><strong>Award</strong> · {escape(award.text.split(", " + name)[0])}</p>'
     return result
@@ -126,12 +136,8 @@ def personal_records(name):
 profiles = {}
 groups = {'current': {}, 'former': {}}
 summary = ''
-student_awards = ''
 for group in sections['supervision'].select('h3'):
     records = group.find_next_sibling(['ol', 'ul'])
-    if group.text == 'Student awards':
-        student_awards = str(group) + '<ul>' + ''.join(str(li) for li in records.select('li')) + '</ul>'
-        continue
     label = group.text.replace('Postdoctoral Researcher', 'Postdoctoral researchers')
     role = group.text.replace(' students', ' student')
     for item in records.select('li'):
@@ -189,6 +195,7 @@ for slug, history in profiles.values():
     extra = '<p><strong>Earlier studies</strong> · ' + '<br>'.join(history) + '</p>' if history else ''
     members = members.replace(f'<!--history-{slug}-->', extra)
 page('members', 'Members', members)
-home += preview('supervision', 'Members', 'members/', summary + student_awards)
+home += preview('supervision', 'Members', 'members/', summary)
+home += str(sections['awards'])
 home += str(sections['projects'])
 page('', 'Xinhao He', home + Path('content/join.html').read_text())
