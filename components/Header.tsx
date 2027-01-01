@@ -42,7 +42,7 @@ export default function Header() {
       <nav className='flex items-center justify-between m-auto md:w-[40rem] w-full py-4 text-lg px-4 h-auto'>
         <Link onClick={() => setMenuIsOpen(false)} href="/" className="inline-flex items-center gap-2 md:gap-3 pl-1 md:pl-2 font-semibold whitespace-nowrap">
           DynInf Lab
-          <Image src="/DynInfLab-HP/images/dyninf.png" unoptimized alt="" width={80} height={41}
+          <Image src="/images/dyninf.png" unoptimized alt="" width={80} height={41}
             className="w-16 md:w-20 h-auto dark:invert" />
         </Link>
         <div className='flex'>

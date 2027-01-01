@@ -24,7 +24,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Render profile.html with the academic template
         run: |
-          sed -i '/const nextConfig: NextConfig = {/a\  output: "export", basePath: "/DynInfLab-HP", trailingSlash: true, images: { unoptimized: true },' next.config.ts
+          sed -i '/const nextConfig: NextConfig = {/a\  output: "export", trailingSlash: true, images: { unoptimized: true },' next.config.ts
           sed -i '/fonts.googleapis.com/d' app/globals.css
           sed -i 's/fixed top-0/fixed z-10 top-0/;s/text-neutral-600 /text-neutral-600 dark:text-neutral-200 /;s/md:w-\[40rem\]/md:w-[43rem]/;s/className=.md:hidden.$/aria-label="Toggle navigation" className="md:hidden"/;s/onClick={() =>$/aria-label="Toggle theme" onClick={() =>/' components/Header.tsx
           mkdir -p "$RUNNER_TEMP/examples/components"
@@ -64,6 +64,20 @@ jobs:
           grep -q 'href="#members"' out/index.html
           if grep -Eq 'href="[^"]*#supervision"' out/index.html out/news/index.html; then exit 1; fi
           test -s out/images/dyninf.png && test -s out/images/portrait.png
+          if grep -Rq '/DynInfLab-HP/' out --include='*.html'; then exit 1; fi
+      - name: Redirect previous project URLs
+        run: |
+          for path in / /news/ /research/ /publications/ /members/; do
+            folder="out/DynInfLab-HP$path"
+            mkdir -p "$folder"
+            cat > "$folder/index.html" <<HTML
+          <!doctype html><meta charset="utf-8"><title>DynInf Lab</title>
+          <link rel="canonical" href="https://dyninf.github.io$path">
+          <script>location.replace("$path" + location.search + location.hash)</script>
+          <meta http-equiv="refresh" content="0;url=$path">
+          <a href="$path">Continue to DynInf Lab</a>
+          HTML
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
