@@ -125,11 +125,9 @@ def personal_records(name):
             result += f'<details><summary>{label} ({len(entries)})</summary><ol>{"".join(entries)}</ol></details>'
     for award in sections['awards'].select('#student-awards li'):
         if name in award.get('data-students', '').split(', '):
-            details = str(award).split('<br/>', 1)[1].rsplit('</li>', 1)[0]
-            result += f'<p><strong>Award</strong> · {details}</p>'
-            continue
-        if ', ' + name + ' (' in award.text:
-            result += f'<p><strong>Award</strong> · {escape(award.text.split(", " + name)[0])}</p>'
+            year = award.strong.get_text().split(' · ')[0]
+            details = ''.join(str(node) for node in award.br.next_siblings)
+            result += f'<p><strong>Award · {year}</strong><br>{details}</p>'
     return result
 
 
