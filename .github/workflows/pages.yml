@@ -56,11 +56,13 @@ jobs:
       - run: pnpm build
       - name: Verify the published section links and images
         run: |
-          for anchor in education research publications journals projects awards supervision; do
+          for anchor in news education work research publications journals members awards projects join; do
             grep -q "id=\"$anchor\"" out/index.html
           done
           grep -q 'id="conferences"' out/publications/index.html
-          for route in research publications members; do test -s "out/$route/index.html"; done
+          for route in news research publications members; do test -s "out/$route/index.html"; done
+          grep -q 'href="#members"' out/index.html
+          if grep -Eq 'href="[^"]*#supervision"' out/index.html out/news/index.html; then exit 1; fi
           test -s out/images/dyninf.png && test -s out/images/portrait.png
       - uses: actions/upload-pages-artifact@v3
         with:

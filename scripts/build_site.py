@@ -16,10 +16,12 @@ css = str(doc.style) + """
 #profile article p{margin:.2rem 0;font-size:.94rem}
 #profile article h3{margin:0;font-size:1.12rem}
 #profile article small{color:var(--accent);font-weight:600}
-#profile #supervision article:first-of-type{border:0;padding-top:0}
-#profile #supervision article h3{font-size:1.15rem}
-#profile #supervision article small{display:block;margin:.25rem 0}
-#profile #supervision article p{font-size:1rem;margin:0}
+#profile #members{position:relative}
+#profile #members>span[aria-hidden]{position:absolute;top:0}
+#profile #members article:first-of-type{border:0;padding-top:0}
+#profile #members article h3{font-size:1.15rem}
+#profile #members article small{display:block;margin:.25rem 0}
+#profile #members article p{font-size:1rem;margin:0}
 #profile article h4{font-weight:600;font-size:1.12rem}
 #profile article>div{min-width:0}
 #profile article details{margin-top:.5rem;font-size:.92rem}
@@ -56,13 +58,6 @@ def preview(key, label, url, body):
     {body}<a class="more" href="{url}" aria-label="See more: {label}">See more →</a></section>"""
 
 
-doc.nav.find(href='#journals').string = 'Publications'
-doc.nav.find(href='#journals')['href'] = '#publications'
-doc.nav.find(href='#conferences').decompose()
-doc.nav.find(href='#supervision').string = 'Members'
-doc.nav.append(doc.nav.find(href='#awards').extract())
-doc.nav.append(doc.nav.find(href='#projects').extract())
-doc.nav.append(BeautifulSoup('<a href="#join">Join Us</a>', 'html.parser'))
 home = str(doc.header) + str(doc.nav)
 # News entries are maintained newest first. Archive links point back to home.
 news = sections['news'].ul
@@ -133,8 +128,9 @@ def personal_records(name):
 
 profiles = {}
 groups = {'current': {}, 'former': {}}
-summary = ''
-for group in sections['supervision'].select('h3'):
+# Preserve bookmarks made before the Members section was renamed.
+summary = '<span id="supervision" aria-hidden="true"></span>'
+for group in sections['members'].select('h3'):
     records = group.find_next_sibling(['ol', 'ul'])
     label = group.text.replace('Postdoctoral Researcher', 'Postdoctoral researchers')
     role = group.text.replace(' students', ' student')
@@ -193,7 +189,7 @@ for slug, history in profiles.values():
     extra = '<p><strong>Earlier studies</strong> · ' + '<br>'.join(history) + '</p>' if history else ''
     members = members.replace(f'<!--history-{slug}-->', extra)
 page('members', 'Members', members)
-home += preview('supervision', 'Members', 'members/', summary)
+home += preview('members', 'Members', 'members/', summary)
 home += str(sections['awards'])
 home += str(sections['projects'])
 page('', 'Xinhao He', home + Path('content/join.html').read_text())
