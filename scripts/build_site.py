@@ -146,6 +146,9 @@ for group in sections['members'].select('h3'):
         topic = item.get('data-research') or topic
         affiliation = item.get('data-affiliation', '').strip()
         line = escape(period) + (' · ' + escape(affiliation) if affiliation else '')
+        nationality = item.get('data-nationality', '').strip()
+        if nationality:
+            line += ' · Nationality: ' + escape(nationality)
         if current:
             summary += (f'<article><div><h3><a href="members/#{slug}">{escape(name)}</a></h3>'
                         f'<small>{escape(role)} · {line}</small>')
