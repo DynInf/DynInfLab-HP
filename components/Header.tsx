@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
 import { navigations } from '@/data/website.config';
 import {
@@ -16,6 +17,15 @@ import { useTheme } from 'next-themes';
 export default function Header() {
   const [menuIsOpen, setMenuIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  const pathname = usePathname();
+  useEffect(() => {
+    const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 7);
+    document.querySelectorAll<HTMLTimeElement>('#teaching time[datetime]').forEach(time => {
+      const status = time.querySelector('.scheduled');
+      if (status && today >= time.dateTime) status.textContent = '–Present';
+    });
+  }, [pathname]);
 
   const { theme, setTheme } = useTheme();
 

@@ -189,7 +189,8 @@ for slug, history in profiles.values():
     extra = '<p><strong>Earlier studies</strong> · ' + '<br>'.join(history) + '</p>' if history else ''
     members = members.replace(f'<!--history-{slug}-->', extra)
 page('members', 'Members', members)
-home += preview('members', 'Members', 'members/', summary)
 home += str(sections['awards'])
 home += str(sections['projects'])
+home += preview('members', 'Members', 'members/', summary)
+home += str(sections['teaching'])
 page('', 'Xinhao He', home + Path('content/join.html').read_text())

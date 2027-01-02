@@ -56,7 +56,7 @@ jobs:
       - run: pnpm build
       - name: Verify the published section links and images
         run: |
-          for anchor in news research publications journals members awards projects join; do
+          for anchor in news research publications journals awards projects members teaching join; do
             grep -q "id=\"$anchor\"" out/index.html
           done
           for anchor in education work; do
