@@ -177,8 +177,9 @@ for group in sections['members'].select('h3'):
         groups[status].setdefault(label, []).append(card + '</div></article>')
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
-           '<article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI · South China University of Technology</small>'
-           '<p>Structural control, sparse monitoring and intelligent diagnostics</p></div></article>')
+           '<div id="pi"><article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI · South China University of Technology</small>'
+           '<p>Structural control, sparse monitoring and intelligent diagnostics</p></div></article>'
+           + str(sections['education']) + str(sections['work']) + '</div>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'
     for label in ('Postdoctoral researchers', 'Doctoral students', 'Master’s students', 'Bachelor’s students'):
