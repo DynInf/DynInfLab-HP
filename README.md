@@ -4,6 +4,8 @@
 
 ## 修改网页
 
+调整首页栏目顺序时，只需在 [profile.html](content/profile.html) 的 `<nav>` 内移动整行链接。正文会按链接顺序排列。每个栏目保留一次，保持 href 不变。
+
 在下表打开文件，点击铅笔编辑，提交到 main。GitHub Actions 会生成首页和四个二级页面、检查链接并发布。请保留原有的 id、class 和 data 属性。复制同类条目时更新日期和链接。
 
 | 栏目 | 编辑位置 |
@@ -12,8 +14,8 @@
 | News（首页取前五条） | [news.html](content/news.html) |
 | Research Topics | [research.html](content/research.html) |
 | Publications（首页取最新五篇期刊论文） | [期刊](content/publications/journals.html) · [会议](content/publications/conferences.html) |
-| Awards | [awards.html](content/awards.html) |
 | Projects（首页与研究详情共用） | [projects.html](content/projects.html) |
+| Awards | [awards.html](content/awards.html) |
 | Members | [PI 简介、研究兴趣、教育与工作经历](content/members/pi.html) · [在读、往届及博士后](content/members/students.html) |
 | Teaching | [teaching.html](content/teaching.html) |
 | Join Us | [join.html](content/join.html) |

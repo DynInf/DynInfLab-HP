@@ -62,12 +62,12 @@ def preview(key, label, url, body):
     {body}<a class="more" href="{url}" aria-label="See more: {label}">See more →</a></section>"""
 
 
-home = str(doc.header) + str(doc.nav)
+blocks = {}
 # News entries are maintained newest first. Archive links point back to home.
 news = sections['news'].ul
 page('news', 'News', str(news).replace('href="#', 'href="../#'))
 recent = ''.join(map(str, news.find_all('li', recursive=False)[:5]))
-home += preview('news', 'News', 'news/', f'<ul>{recent}</ul>')
+blocks['news'] = preview('news', 'News', 'news/', f'<ul>{recent}</ul>')
 
 research = sections['research']
 for index, heading in enumerate(research.select('h3'), 1):
@@ -83,14 +83,14 @@ more['class'] = 'more'
 more['aria-label'] = 'See more: Research Topics'
 more.string = 'See more →'
 research.append(more)
-home += str(research)
+blocks['research'] = str(research)
 
 # The editor maintains most recent issue first, including forthcoming issues.
 articles = [item for block in sections['journals'].select('details')
             if block.summary.get_text(strip=True)[:4].isdigit()
             for item in block.select('li')][:5]
 publications = '<ol id="journals">' + ''.join(map(str, articles)) + '</ol>'
-home += preview('publications', 'Publications', 'publications/', publications)
+blocks['publications'] = preview('publications', 'Publications', 'publications/', publications)
 
 for detail in sections['journals'].select('details') + sections['conferences'].select('details'):
     detail['open'] = ''
@@ -196,8 +196,21 @@ for slug, history in profiles.values():
     extra = '<p><strong>Earlier studies</strong> · ' + '<br>'.join(history) + '</p>' if history else ''
     members = members.replace(f'<!--history-{slug}-->', extra)
 page('members', 'Members', members)
-home += str(sections['awards'])
-home += str(sections['projects'])
-home += preview('members', 'Members', 'members/', summary)
-home += str(sections['teaching'])
-page('', 'Xinhao He', home + Path('content/join.html').read_text())
+blocks['awards'] = str(sections['awards'])
+blocks['projects'] = str(sections['projects'])
+blocks['members'] = preview('members', 'Members', 'members/', summary)
+blocks['teaching'] = str(sections['teaching'])
+blocks['join'] = Path('content/join.html').read_text()
+
+# Keep the visible sections in the order chosen in the homepage navigation.
+links = [a.get('href', '') for a in doc.nav.find_all('a')]
+expected = {'#' + key for key in blocks}
+if set(links) != expected or len(links) != len(expected):
+    raise ValueError(
+        'content/profile.html: each homepage link must occur once. '
+        f'Missing: {sorted(expected - set(links))}, '
+        f'unknown: {sorted(set(links) - expected)}, '
+        f'duplicate: {sorted({link for link in links if links.count(link) > 1})}'
+    )
+home = str(doc.header) + str(doc.nav) + ''.join(blocks[link[1:]] for link in links)
+page('', 'Xinhao He', home)
