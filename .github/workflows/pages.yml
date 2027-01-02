@@ -22,37 +22,11 @@ jobs:
         with:
           version: 10
       - run: pnpm install --frozen-lockfile
-      - name: Render profile.html with the academic template
+      - name: Generate pages from content
         run: |
-          sed -i '/const nextConfig: NextConfig = {/a\  output: "export", trailingSlash: true, images: { unoptimized: true },' next.config.ts
-          sed -i '/fonts.googleapis.com/d' app/globals.css
-          sed -i 's/fixed top-0/fixed z-10 top-0/;s/text-neutral-600 /text-neutral-600 dark:text-neutral-200 /;s/md:w-\[40rem\]/md:w-[43rem]/;s/className=.md:hidden.$/aria-label="Toggle navigation" className="md:hidden"/;s/onClick={() =>$/aria-label="Toggle theme" onClick={() =>/' components/Header.tsx
-          mkdir -p "$RUNNER_TEMP/examples/components"
-          mv app/news app/projects app/publications app/favicon.ico public "$RUNNER_TEMP/examples/"
-          mv components/{LatestNewsSection,NewsSection,ProjectCard,ProjectSection,Publications,SelectedPublicationsSection}.tsx "$RUNNER_TEMP/examples/components/"
-          mkdir public
-          cp -R images public/
-          if [ -d media ]; then cp -R media public/; fi
-          cat > data/website.config.ts <<'CONFIG'
-          export const personalInfo = {
-            name: 'Xinhao He', role: 'Professor', profilePicture: '',
-            university: 'South China University of Technology',
-            universityWebsite: 'https://www.scut.edu.cn/en/',
-            socialMedia: [] as {name: string; url: string}[],
-          };
-          export const websiteInfo = {
-            title: 'Xinhao He | DynInf Lab | South China University of Technology',
-            description: 'Dynamics Infrastructure Systems Lab. Structural control, sparse monitoring and intelligent diagnostics for bridges and buildings.',
-          };
-          export const navigations = [
-            { name: 'Research Topics', route: '/research/' },
-            { name: 'Publications', route: '/publications/' },
-            { name: 'Members', route: '/members/' },
-          ];
-          export const fontStyle = 'sans';
-          CONFIG
           python3 -m pip install --target "$RUNNER_TEMP/site-packages" beautifulsoup4==4.12.3
           PYTHONPATH="$RUNNER_TEMP/site-packages" python3 scripts/build_site.py
+          PYTHONPATH="$RUNNER_TEMP/site-packages" python3 scripts/check_links.py
       - run: pnpm build
       - name: Verify the published section links and images
         run: |

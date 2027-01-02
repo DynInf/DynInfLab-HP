@@ -34,3 +34,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated routes and private local materials
+/src/app/**/page.tsx
+/src/app/**/content.html
+/LLM-agent-code/
+/templates/
+/Agents.m
+/Agents.md
+/*.docx
+/*.xlsx
+/*.pdf

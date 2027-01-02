@@ -1,125 +1,41 @@
-# Homepage of the DynInf Lab based on the following Academic Homepage Template
+# DynInf Lab
 
-This project is an academic homepage template built with Next.js, Tailwind CSS, and ShadcnUI. The design is minimalistic and modern, providing a clean and professional look for academic portfolios. It supports deployment to Zeabur and can directly parse `.bib` files to display publications.
+[网站](https://dyninf.github.io/) · [部署记录](https://github.com/DynInf/dyninf.github.io/actions)
 
-<!-- ![screemshot](public/screenshot.jpg) --> 
+## 修改网页
 
-## Features
+在下表打开文件，点击铅笔编辑，提交到 main。GitHub Actions 会生成首页和四个二级页面、检查链接并发布。请保留原有的 id、class 和 data 属性。复制同类条目时更新日期和链接。
 
-- **Minimalistic Design**: Clean and modern interface to showcase academic work.
-- **Markdown Support**: Write website content using markdown files.
-- **Dark Mode**: Supports dark mode for a comfortable viewing experience.
-- **Responsive Design**: Fully responsive and mobile-friendly.
-- **Bib File Parsing**: Directly parse and display publications from `.bib` files.
+| 栏目 | 编辑位置 |
+| --- | --- |
+| 个人简介、研究室介绍、首页目录 | [profile.html](content/profile.html) |
+| News（首页取前五条） | [news.html](content/news.html) |
+| Research Topics | [research.html](content/research.html) |
+| Publications（首页取最新五篇期刊论文） | [期刊](content/publications/journals.html) · [会议](content/publications/conferences.html) |
+| Awards | [awards.html](content/awards.html) |
+| Projects（首页与研究详情共用） | [projects.html](content/projects.html) |
+| Members | [PI 简介、研究兴趣、教育与工作经历](content/members/pi.html) · [在读、往届及博士后](content/members/students.html) |
+| Teaching | [teaching.html](content/teaching.html) |
+| Join Us | [join.html](content/join.html) |
+| 页脚 | [footer.html](content/footer.html) |
+| 公开图片 | [public/images](public/images) |
 
-## Customization
+只上传已获准公开的资料。图片网址使用 /images/文件名。成员成果通过期刊和会议记录中的作者姓名匹配。
 
-### Structure
+## 代码与发布
 
-Your data is divided into three parts:
+- [src/app](src/app) 管理布局和样式。[src/components](src/components) 管理导航和主题。[站点配置](src/data/website.config.ts) 管理标题和导航地址。
+- [scripts/build_site.py](scripts/build_site.py) 生成页面和摘要。[scripts/check_links.py](scripts/check_links.py) 检查站内链接。生成的 src/app 下的 page.tsx 和 content.html 不提交。
+- [部署流程](.github/workflows/pages.yml) 负责静态导出、验证、旧地址跳转和发布。根目录保留框架配置和依赖锁文件。
 
-- `public` folder: Stores your images and CV files.
-- `data` folder: Stores your MDX files and `.bib` files.
-- `data/website.config.js`: Contains your personal information and social media links.
+本地预览使用 Python 3、Node.js 22 和 pnpm 10。在根目录执行以下命令。每次修改 content 后重新执行两个 Python 命令。
 
-### MDX
-
-We use `.mdx` files to write content, which is an extension of markdown files. You can use markdown syntax to write your content.
-
-### News frontmatter
-
-MDX files in the `data/news` directory need to include frontmatter at the top in the following format:
-
-```
----
-
-title: "news title"
-
-date: "2023-01-01"
-
----
+```sh
+python3 -m pip install beautifulsoup4==4.12.3
+pnpm install --frozen-lockfile
+python3 scripts/build_site.py
+python3 scripts/check_links.py
+pnpm dev
 ```
 
-### Project frontmatter
-
-MDX files in the `data/projects` directory need to include frontmatter at the top in the following format:
-
-```
----
-
-title: "FibeRobo"
-
-description: "Fabricating 4D Fiber Interfaces by Continuous Drawing of Temperature Tunable Liquid Crystal Elastomers"
-
-date: "2023-01-01"
-
-image: "/project1.jpg"
-
----
-```
-
-The image can be stored in the `public` folder.
-
-## Bib Files
-
-Place your .bib file in the `data/publications` directory. The application will automatically parse the file and display your publications. Make sure to name the `.bib` file as `Publications.bib` or `SelectedPublications.bib` for correct parsing.
-
-And if your paper is awarded, you can add`award={Best Paper Award}` or `award={Hornorable Mention}`to your bibtex.
-
-## Development
-
-### Prerequisites
-
-- Node.js (version 14.x or higher)
-- pnpm
-
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/anxndsgn/academic-homepage-template.git
-   cd academic-homepage-template
-   ```
-
-2. **Install dependencies**
-
-   Using pnpm:
-
-   ```bash
-   pnpm i
-   ```
-
-### Development
-
-To start the development server, run:
-
-```bash
-pnpm run dev
-```
-
-Open http://localhost:3000 in your browser to see the result.
-
-## Deployment
-
-- Sign in to Zeabur and create a new project.
-- Fork this repo.
-- Deploy the project using Git service.
-  For more detailed instructions, refer to the [Zeabur documentation](https://zeabur.com/docs/deploy/github).
-
-[![Deployed on Zeabur](https://zeabur.com/deployed-on-zeabur-dark.svg)](https://zeabur.com?referralCode=anxndsgn&utm_source=anxndsgn&utm_campaign=oss)
-
-## Contributing
-
-Contributions are welcome! Please open an issue or submit a pull request.
-
-## License
-
-This project is licensed under the MIT License. See the LICENSE file for details.
-
-## Acknowledgements
-
-- Next.js
-- Tailwind CSS
-- ShadcnUI
-- Zeabur
+基于 [Academic Homepage Template](https://github.com/anxndsgn/academic-homepage-template)，保留 [MIT 许可](LICENSE)。

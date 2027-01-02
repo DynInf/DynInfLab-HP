@@ -4,9 +4,13 @@ from pathlib import Path
 from html import escape
 from bs4 import BeautifulSoup
 
-doc = BeautifulSoup(Path('content/profile.html').read_text(), 'html.parser')
+sources = ('profile', 'news', 'research', 'publications/journals',
+           'publications/conferences', 'awards', 'projects', 'members/students',
+           'teaching', 'footer')
+doc = BeautifulSoup('\n'.join(Path(f'content/{key}.html').read_text()
+                              for key in sources), 'html.parser')
 sections = {s['id']: s for s in doc.select('section')}
-css = str(doc.style) + """
+css = '<style>' + Path('src/app/profile.css').read_text() + '</style>' + """
 <style>
 #profile .more{display:inline-block;font-weight:600;margin-top:.6rem}
 #profile h2 a,#profile h3 a{color:inherit;text-decoration:none}
@@ -36,7 +40,7 @@ footer = str(doc.footer)
 
 
 def page(route, title, content):
-    folder = Path('app') / route
+    folder = Path('src/app') / route
     folder.mkdir(parents=True, exist_ok=True)
     fragment = folder / 'content.html'
     if route:
@@ -95,7 +99,7 @@ page('publications', 'Publications',
      + str(sections['journals']) + str(sections['conferences']))
 
 # Add optional data-photo="../images/name.jpg", data-hobbies, data-motto,
-# data-employer and data-research attributes to a member's li in content/profile.html.
+# data-employer and data-research attributes to a member's li in content/members/students.html.
 def personal_records(name):
     result = ''
     for section, label in [('journals', 'Journal publications and preprints'),
@@ -178,10 +182,10 @@ for group in sections['members'].select('h3'):
         card += personal_records(name)
         groups[status].setdefault(label, []).append(card + '</div></article>')
 
+pi = BeautifulSoup(Path('content/members/pi.html').read_text(), 'html.parser')
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
-           '<div id="pi"><article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI · South China University of Technology</small>'
-           '<p>Structural control, health monitoring and engineering informatics</p></div></article>'
-           + str(sections['education']) + str(sections['work']) + '</div>')
+           + '<div id="pi">' + str(pi.article) + str(pi.find(id='education'))
+           + str(pi.find(id='work')) + '</div>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'
     for label in ('Postdoctoral researchers', 'Doctoral students', 'Master’s students', 'Bachelor’s students'):
