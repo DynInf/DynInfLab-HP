@@ -180,7 +180,7 @@ for group in sections['members'].select('h3'):
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
            '<div id="pi"><article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI · South China University of Technology</small>'
-           '<p>Structural control, health monitoring, engineering informatics and embodied intelligence</p></div></article>'
+           '<p>Structural control, health monitoring and engineering informatics</p></div></article>'
            + str(sections['education']) + str(sections['work']) + '</div>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'
