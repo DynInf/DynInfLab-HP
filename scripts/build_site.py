@@ -64,7 +64,6 @@ news = sections['news'].ul
 page('news', 'News', str(news).replace('href="#', 'href="../#'))
 recent = ''.join(map(str, news.find_all('li', recursive=False)[:5]))
 home += preview('news', 'News', 'news/', f'<ul>{recent}</ul>')
-home += str(sections['education']) + str(sections['work'])
 
 research = sections['research']
 for index, heading in enumerate(research.select('h3'), 1):
@@ -178,7 +177,7 @@ for group in sections['members'].select('h3'):
 
 members = ('<nav><a href="#current">Current members</a><a href="#former">Former members</a></nav>'
            '<div id="pi"><article><img src="../images/portrait.png" alt="Xinhao He"><div><h3>Xinhao He</h3><small>Professor · PI · South China University of Technology</small>'
-           '<p>Structural control, sparse monitoring and intelligent diagnostics</p></div></article>'
+           '<p>Structural control, health monitoring, engineering informatics and embodied intelligence</p></div></article>'
            + str(sections['education']) + str(sections['work']) + '</div>')
 for status, categories in groups.items():
     members += f'<section id="{status}"><h2>{status.title()} members</h2>'

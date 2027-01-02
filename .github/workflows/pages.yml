@@ -56,8 +56,12 @@ jobs:
       - run: pnpm build
       - name: Verify the published section links and images
         run: |
-          for anchor in news education work research publications journals members awards projects join; do
+          for anchor in news research publications journals members awards projects join; do
             grep -q "id=\"$anchor\"" out/index.html
+          done
+          for anchor in education work; do
+            grep -q "id=\"$anchor\"" out/members/index.html
+            if grep -q "id=\"$anchor\"" out/index.html; then exit 1; fi
           done
           grep -q 'id="conferences"' out/publications/index.html
           for route in news research publications members; do test -s "out/$route/index.html"; done
